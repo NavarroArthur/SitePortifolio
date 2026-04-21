@@ -1,0 +1,68 @@
+services:
+
+  # ── NGINX (frontend + reverse proxy) ─────────────────────
+  nginx:
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - portfolio-net
+
+  # ── BACKEND (Express + Mongoose) ─────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - MONGODB_URI=mongodb://mongodb:27017/portfolio
+      - JWT_SECRET=${JWT_SECRET:-troque-por-um-segredo-forte-aqui}
+      - CORS_ORIGIN=${CORS_ORIGIN:-*}
+      # Credenciais do admin padrão (gerado no primeiro boot)
+      - ADMIN_USERNAME=${ADMIN_USERNAME:-admin}
+      - ADMIN_EMAIL=${ADMIN_EMAIL:-admin@portfolio.dev}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-Admin@1234}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3001/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - portfolio-net
+
+  # ── MONGODB ──────────────────────────────────────────────
+  mongodb:
+    image: mongo:7
+    restart: unless-stopped
+    environment:
+      - MONGO_INITDB_DATABASE=portfolio
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - portfolio-net
+
+volumes:
+  mongo_data:
+    driver: local
+
+networks:
+  portfolio-net:
+    driver: bridge

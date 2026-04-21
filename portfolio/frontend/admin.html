@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>admin // portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:#0a0c0f;--bg2:#0f1318;--bg3:#141920;--border:#1e2730;
+      --green:#4ade80;--cyan:#22d3ee;--amber:#fbbf24;--red:#f87171;
+      --muted:#4b5563;--text:#e2e8f0;--text2:#94a3b8;
+      --font-mono:'JetBrains Mono',monospace;--font-sans:'Syne',sans-serif;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--text);font-family:var(--font-mono);min-height:100vh}
+
+    /* ── GUARD ── */
+    #guardScreen{
+      position:fixed;inset:0;z-index:500;
+      background:var(--bg);display:flex;align-items:center;justify-content:center;
+      flex-direction:column;gap:1.5rem;
+    }
+    #guardScreen h2{font-family:var(--font-sans);font-size:1.4rem;color:var(--red)}
+    #guardScreen p{font-size:0.8rem;color:var(--text2)}
+    #guardScreen a{color:var(--green);text-decoration:none}
+
+    /* ── LAYOUT ── */
+    .layout{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+
+    /* ── SIDEBAR ── */
+    .sidebar{
+      background:var(--bg2);border-right:1px solid var(--border);
+      padding:1.5rem 0;display:flex;flex-direction:column;
+      position:sticky;top:0;height:100vh;overflow-y:auto;
+    }
+    .sidebar-brand{
+      padding:0 1.25rem 1.5rem;border-bottom:1px solid var(--border);
+      font-size:0.82rem;color:var(--green);margin-bottom:1rem;
+    }
+    .sidebar-brand .prompt{color:var(--muted)}
+    .sidebar-brand .sub{font-size:0.65rem;color:var(--muted);margin-top:0.2rem}
+    .sidebar-nav{list-style:none;padding:0 0.75rem;flex:1}
+    .sidebar-nav li{margin-bottom:2px}
+    .sidebar-nav a{
+      display:flex;align-items:center;gap:0.6rem;
+      padding:0.55rem 0.75rem;border-radius:6px;font-size:0.78rem;
+      color:var(--text2);text-decoration:none;transition:all 0.15s;
+    }
+    .sidebar-nav a:hover{background:var(--bg3);color:var(--text)}
+    .sidebar-nav a.active{background:rgba(74,222,128,0.1);color:var(--green)}
+    .sidebar-footer{
+      padding:1rem 1.25rem;border-top:1px solid var(--border);
+      font-size:0.7rem;color:var(--muted);
+    }
+    .sidebar-user{display:flex;align-items:center;gap:0.5rem;margin-bottom:0.75rem}
+    .user-avatar{
+      width:28px;height:28px;border-radius:6px;
+      background:rgba(74,222,128,0.15);color:var(--green);
+      display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;
+    }
+    .user-info .name{font-size:0.75rem;color:var(--text)}
+    .user-info .role{font-size:0.62rem;color:var(--green)}
+
+    /* ── MAIN ── */
+    .main{padding:2rem;overflow-y:auto}
+    .page{display:none}
+    .page.active{display:block}
+    .page-title{
+      font-family:var(--font-sans);font-size:1.4rem;font-weight:800;
+      margin-bottom:0.4rem;
+    }
+    .page-sub{font-size:0.75rem;color:var(--muted);margin-bottom:2rem}
+
+    /* ── STATS CARDS ── */
+    .stat-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem;margin-bottom:2rem}
+    .stat-card{
+      background:var(--bg2);border:1px solid var(--border);
+      border-radius:10px;padding:1.25rem;
+    }
+    .stat-card .label{font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:0.5rem}
+    .stat-card .value{font-family:var(--font-sans);font-size:2rem;font-weight:800}
+    .stat-card .value.green{color:var(--green)}
+    .stat-card .value.cyan{color:var(--cyan)}
+    .stat-card .value.amber{color:var(--amber)}
+    .stat-card .value.red{color:var(--red)}
+
+    /* ── TABLE ── */
+    .table-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+    .table-header{
+      padding:1rem 1.25rem;border-bottom:1px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between;
+    }
+    .table-title{font-family:var(--font-sans);font-size:0.95rem;font-weight:700}
+    table{width:100%;border-collapse:collapse}
+    thead th{
+      padding:0.6rem 1rem;font-size:0.65rem;color:var(--muted);
+      text-transform:uppercase;letter-spacing:.08em;
+      border-bottom:1px solid var(--border);text-align:left;font-weight:500;
+    }
+    tbody tr{border-bottom:1px solid var(--border);transition:background 0.15s}
+    tbody tr:last-child{border-bottom:none}
+    tbody tr:hover{background:var(--bg3)}
+    td{padding:0.75rem 1rem;font-size:0.78rem;color:var(--text2)}
+    td .name{color:var(--text);font-weight:500}
+    td .email{font-size:0.7rem;margin-top:0.15rem}
+
+    .pill{display:inline-flex;align-items:center;padding:.2rem .55rem;border-radius:20px;font-size:.62rem;font-weight:600;letter-spacing:.04em}
+    .pill-admin{background:rgba(74,222,128,.12);color:var(--green)}
+    .pill-user{background:rgba(148,163,184,.1);color:var(--text2)}
+    .pill-active{background:rgba(74,222,128,.12);color:var(--green)}
+    .pill-inactive{background:rgba(248,113,113,.12);color:var(--red)}
+
+    .action-btns{display:flex;gap:0.4rem;flex-wrap:wrap}
+    .btn{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .65rem;font-family:var(--font-mono);font-size:.68rem;border-radius:5px;cursor:pointer;border:1px solid transparent;transition:all .15s;text-decoration:none}
+    .btn-ghost{background:transparent;color:var(--text2);border-color:var(--border)}
+    .btn-ghost:hover{color:var(--text);border-color:var(--text2)}
+    .btn-green{background:rgba(74,222,128,.12);color:var(--green);border-color:rgba(74,222,128,.25)}
+    .btn-green:hover{background:rgba(74,222,128,.2)}
+    .btn-amber{background:rgba(251,191,36,.12);color:var(--amber);border-color:rgba(251,191,36,.25)}
+    .btn-amber:hover{background:rgba(251,191,36,.2)}
+    .btn-red{background:rgba(248,113,113,.12);color:var(--red);border-color:rgba(248,113,113,.25)}
+    .btn-red:hover{background:rgba(248,113,113,.2)}
+    .btn-primary{background:var(--green);color:#000;font-weight:700;border:none}
+    .btn-primary:hover{background:transparent;color:var(--green);border-color:var(--green)}
+
+    /* ── LOADING ── */
+    .loading{padding:3rem;text-align:center;color:var(--muted);font-size:.8rem}
+    .spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite;margin-right:.5rem;vertical-align:middle}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* ── TOAST ── */
+    .toast{position:fixed;bottom:2rem;right:2rem;z-index:2000;padding:.7rem 1.1rem;border-radius:8px;font-size:.78rem;border:1px solid var(--border);background:var(--bg2);transform:translateY(80px);opacity:0;transition:all .3s ease;pointer-events:none}
+    .toast.show{transform:translateY(0);opacity:1}
+    .toast.success{border-color:rgba(74,222,128,.4);color:var(--green)}
+    .toast.error{border-color:rgba(248,113,113,.4);color:var(--red)}
+
+    /* ── EMPTY STATE ── */
+    .empty{padding:3rem;text-align:center;color:var(--muted);font-size:.8rem}
+
+    @media(max-width:768px){
+      .layout{grid-template-columns:1fr}
+      .sidebar{display:none}
+    }
+  </style>
+</head>
+<body>
+
+<!-- Guard (se não for admin, mostra isso) -->
+<div id="guardScreen" style="display:none">
+  <h2>⛔ acesso negado</h2>
+  <p>Esta área é restrita a administradores.</p>
+  <a href="/">← voltar ao portfólio</a>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="layout" id="appLayout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div>~/admin<span style="color:var(--muted)">panel</span></div>
+      <div class="sub">portfolio · backoffice</div>
+    </div>
+    <ul class="sidebar-nav">
+      <li><a href="#" class="active" onclick="showPage('dashboard',this)">📊 dashboard</a></li>
+      <li><a href="#" onclick="showPage('users',this)">👥 usuários</a></li>
+      <li style="margin-top:auto;padding-top:1rem;border-top:1px solid var(--border)">
+        <a href="/">← portfólio</a>
+      </li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar" id="sidebarInitial">A</div>
+        <div class="user-info">
+          <div class="name" id="sidebarName">admin</div>
+          <div class="role">administrator</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost" style="width:100%;justify-content:center" onclick="handleLogout()">sair da sessão</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <!-- DASHBOARD -->
+    <div class="page active" id="pageDashboard">
+      <div class="page-title">// dashboard</div>
+      <div class="page-sub">visão geral do sistema</div>
+      <div class="stat-cards" id="statCards">
+        <div class="loading"><span class="spinner"></span>carregando...</div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header">
+          <div class="table-title">usuários recentes</div>
+        </div>
+        <div id="recentUsersTable"><div class="loading"><span class="spinner"></span>carregando...</div></div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="page" id="pageUsers">
+      <div class="page-title">// usuários</div>
+      <div class="page-sub">gerencie contas e permissões</div>
+      <div class="table-wrap">
+        <div class="table-header">
+          <div class="table-title">todas as contas</div>
+          <button class="btn btn-ghost" onclick="loadUsers()">↻ atualizar</button>
+        </div>
+        <div id="usersTable"><div class="loading"><span class="spinner"></span>carregando...</div></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  const API = '/api';
+
+  // ── STORAGE ──────────────────────────────────────────
+  function getToken() { return localStorage.getItem('portfolio_token'); }
+  function getUser()  { try { return JSON.parse(localStorage.getItem('portfolio_user')); } catch { return null; } }
+  function clearAuth(){ localStorage.removeItem('portfolio_token'); localStorage.removeItem('portfolio_user'); }
+
+  // ── TOAST ─────────────────────────────────────────────
+  function toast(msg, type='success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.className = `toast ${type} show`;
+    setTimeout(() => t.className = 'toast', 3000);
+  }
+
+  // ── API HELPER ────────────────────────────────────────
+  async function api(path, opts = {}) {
+    const res = await fetch(`${API}${path}`, {
+      ...opts,
+      headers: { 'Content-Type':'application/json', Authorization:`Bearer ${getToken()}`, ...opts.headers }
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Erro na API');
+    return data;
+  }
+
+  // ── GUARD ─────────────────────────────────────────────
+  async function init() {
+    const user = getUser();
+    if (!user || user.role !== 'admin') {
+      document.getElementById('appLayout').style.display = 'none';
+      document.getElementById('guardScreen').style.display = 'flex';
+      return;
+    }
+    document.getElementById('sidebarName').textContent    = user.username;
+    document.getElementById('sidebarInitial').textContent = user.username[0].toUpperCase();
+    await loadDashboard();
+  }
+
+  // ── NAVIGATION ────────────────────────────────────────
+  function showPage(page, link) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+    document.getElementById(`page${page.charAt(0).toUpperCase()+page.slice(1)}`).classList.add('active');
+    if (link) link.classList.add('active');
+    if (page === 'users') loadUsers();
+  }
+
+  // ── DASHBOARD ─────────────────────────────────────────
+  async function loadDashboard() {
+    try {
+      const stats = await api('/admin/stats');
+      document.getElementById('statCards').innerHTML = `
+        <div class="stat-card"><div class="label">total de usuários</div><div class="value green">${stats.total}</div></div>
+        <div class="stat-card"><div class="label">administradores</div><div class="value amber">${stats.admins}</div></div>
+        <div class="stat-card"><div class="label">contas ativas</div><div class="value cyan">${stats.active}</div></div>
+        <div class="stat-card"><div class="label">contas inativas</div><div class="value red">${stats.inactive}</div></div>
+      `;
+      const users = await api('/admin/users');
+      renderUserTable(users.slice(0, 5), 'recentUsersTable', false);
+    } catch(e) { toast(e.message, 'error'); }
+  }
+
+  // ── USERS ─────────────────────────────────────────────
+  async function loadUsers() {
+    document.getElementById('usersTable').innerHTML = '<div class="loading"><span class="spinner"></span>carregando...</div>';
+    try {
+      const users = await api('/admin/users');
+      renderUserTable(users, 'usersTable', true);
+    } catch(e) { toast(e.message, 'error'); }
+  }
+
+  function renderUserTable(users, containerId, showActions) {
+    if (!users.length) {
+      document.getElementById(containerId).innerHTML = '<div class="empty">nenhum usuário encontrado.</div>';
+      return;
+    }
+    const currentUser = getUser();
+    document.getElementById(containerId).innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>usuário</th>
+            <th>função</th>
+            <th>status</th>
+            <th>criado em</th>
+            <th>último login</th>
+            ${showActions ? '<th>ações</th>' : ''}
+          </tr>
+        </thead>
+        <tbody>
+          ${users.map(u => `
+            <tr>
+              <td>
+                <div class="name">@${u.username}</div>
+                <div class="email">${u.email}</div>
+              </td>
+              <td><span class="pill pill-${u.role}">${u.role}</span></td>
+              <td><span class="pill pill-${u.active ? 'active':'inactive'}">${u.active ? 'ativo':'inativo'}</span></td>
+              <td>${new Date(u.createdAt).toLocaleDateString('pt-BR')}</td>
+              <td>${u.lastLogin ? new Date(u.lastLogin).toLocaleDateString('pt-BR') : '—'}</td>
+              ${showActions ? `
+              <td>
+                <div class="action-btns">
+                  ${u._id !== currentUser.id ? `
+                    <button class="btn btn-${u.role==='admin'?'amber':'green'}" onclick="toggleRole('${u._id}','${u.role}')">
+                      ${u.role==='admin' ? '↓ user' : '↑ admin'}
+                    </button>
+                    <button class="btn btn-${u.active?'red':'ghost'}" onclick="toggleActive('${u._id}',${u.active})">
+                      ${u.active ? 'desativar' : 'ativar'}
+                    </button>
+                    <button class="btn btn-red" onclick="deleteUser('${u._id}','${u.username}')">✕</button>
+                  ` : '<span style="font-size:.7rem;color:var(--muted)">você</span>'}
+                </div>
+              </td>` : ''}
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  async function toggleRole(id, currentRole) {
+    const newRole = currentRole === 'admin' ? 'user' : 'admin';
+    try {
+      await api(`/admin/users/${id}`, { method:'PATCH', body: JSON.stringify({ role: newRole }) });
+      toast(`função atualizada para ${newRole}`);
+      loadUsers();
+      loadDashboard();
+    } catch(e) { toast(e.message, 'error'); }
+  }
+
+  async function toggleActive(id, currentActive) {
+    try {
+      await api(`/admin/users/${id}`, { method:'PATCH', body: JSON.stringify({ active: !currentActive }) });
+      toast(`conta ${!currentActive ? 'ativada' : 'desativada'}`);
+      loadUsers();
+      loadDashboard();
+    } catch(e) { toast(e.message, 'error'); }
+  }
+
+  async function deleteUser(id, username) {
+    if (!confirm(`Deletar @${username}? Esta ação não pode ser desfeita.`)) return;
+    try {
+      await api(`/admin/users/${id}`, { method:'DELETE' });
+      toast(`@${username} removido`);
+      loadUsers();
+      loadDashboard();
+    } catch(e) { toast(e.message, 'error'); }
+  }
+
+  function handleLogout() {
+    clearAuth();
+    window.location.href = '/';
+  }
+
+  init();
+</script>
+</body>
+</html>
